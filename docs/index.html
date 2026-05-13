@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>饭圈小帮手 - 产品文档 & 原型</title>
+<style>
+/* ========== Reset & Variables ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg-paper: #FBF7F0;
+  --card-kraft: #F5EDE3;
+  --text-ink: #4A3728;
+  --accent-pink: #E8C4C4;
+  --accent-blue: #C4D7E8;
+  --accent-green: #C8E0C8;
+  --success: #7B8D6B;
+  --danger: #C48B8B;
+  --shadow-sm: 0 1px 3px rgba(74,55,40,0.08);
+  --shadow-md: 0 2px 8px rgba(74,55,40,0.12);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: #e8e0d5;
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(232,196,196,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 20%, rgba(196,215,232,0.10) 0%, transparent 50%);
+  color: var(--text-ink);
+  min-height: 100vh;
+}
+
+/* ========== Top Header ========== */
+.header {
+  background: var(--bg-paper);
+  border-bottom: 1px solid rgba(74,55,40,0.08);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.header .logo {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header .logo span { font-size: 22px; }
+.view-toggles {
+  display: flex;
+  gap: 4px;
+  background: var(--card-kraft);
+  border-radius: 10px;
+  padding: 3px;
+}
+.view-toggle {
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: #9B8E82;
+  transition: all 0.2s;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.view-toggle.active {
+  background: var(--bg-paper);
+  color: var(--text-ink);
+  box-shadow: var(--shadow-sm);
+}
+.view-toggle:hover:not(.active) { color: var(--text-ink); }
+
+/* ========== Main Layout ========== */
+.main-container {
+  display: flex;
+  height: calc(100vh - 56px);
+  overflow: hidden;
+}
+
+/* ========== Left: Prototype Panel ========== */
+.proto-panel {
+  flex: 0 0 440px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background:
+    radial-gradient(ellipse at 30% 60%, rgba(232,196,196,0.12) 0%, transparent 50%),
+    radial-gradient(ellipse at 70% 30%, rgba(196,215,232,0.10) 0%, transparent 50%);
+  border-right: 1px solid rgba(74,55,40,0.06);
+  overflow: hidden;
+}
+
+/* Phone Frame */
+.phone-frame {
+  width: 390px;
+  height: 844px;
+  max-height: calc(100vh - 96px);
+  background: var(--bg-paper);
+  border-radius: 36px;
+  overflow: hidden;
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.2),
+    0 0 0 2px #3a3a3a,
+    0 0 0 4px #1a1a1a,
+    0 0 0 6px #2a2a2a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Status bar */
+.status-bar {
+  height: 48px;
+  background: var(--bg-paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 28px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-ink);
+  flex-shrink: 0;
+}
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+
+/* Nav bar */
+.nav-bar {
+  height: 48px;
+  background: var(--bg-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  flex-shrink: 0;
+  border-bottom: 1px dashed rgba(74,55,40,0.12);
+}
+.nav-bar .title { font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+
+/* Page Container */
+.page-container {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.page-container::-webkit-scrollbar { display: none; }
+
+.page { display: none; padding: 16px 20px 20px; min-height: 100%; animation: pageIn 0.35s ease; }
+.page.active { display: block; }
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateX(30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* Bottom Tab Bar */
+.tab-bar {
+  height: 84px;
+  background: var(--bg-paper);
+  border-top: 1px solid rgba(74,55,40,0.1);
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  padding: 8px 8px 28px;
+  flex-shrink: 0;
+  position: relative;
+}
+.tab-bar::before {
+  content: '';
+  position: absolute; top: -4px; left: 0; right: 0; height: 5px;
+  background:
+    radial-gradient(circle at 10px 0, transparent 3px, var(--bg-paper) 4px) 0 0/20px 5px,
+    radial-gradient(circle at 10px 0, transparent 3px, var(--bg-paper) 4px) 10px 0/20px 5px;
+}
+.tab-item {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  cursor: pointer; padding: 4px 12px; border-radius: 8px; transition: all 0.2s;
+}
+.tab-item .tab-icon { font-size: 24px; line-height: 1; transition: transform 0.3s; }
+.tab-item .tab-label { font-size: 10px; color: #9B8E82; font-weight: 500; }
+.tab-item.active .tab-label { color: var(--text-ink); font-weight: 700; }
+.tab-item.active .tab-icon { transform: scale(1.15); }
+
+/* Cards in prototype */
+.proto-card {
+  background: var(--card-kraft);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-0.3deg);
+  border: 1.5px solid rgba(74,55,40,0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.proto-card:nth-child(even) { transform: rotate(0.4deg); }
+.proto-card:nth-child(3n) { transform: rotate(-0.2deg); }
+.proto-card:active { transform: scale(0.98) rotate(0); box-shadow: var(--shadow-md); }
+
+/* Stamp */
+.stamp {
+  display: inline-block; padding: 3px 12px; border-radius: 4px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  opacity: 0.85; transform: rotate(-5deg);
+}
+.stamp-success { color: var(--success); border: 2px solid var(--success); background: rgba(123,141,107,0.08); }
+.stamp-fail { color: var(--danger); border: 2px solid var(--danger); background: rgba(196,139,139,0.08); }
+.stamp-pending { color: #B8A78A; border: 2px solid #B8A78A; background: rgba(184,167,138,0.08); }
+
+/* Button */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 28px; border: 2px solid var(--text-ink);
+  border-radius: 40px / 50%; background: transparent; color: var(--text-ink);
+  font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  letter-spacing: 1px; font-family: inherit;
+}
+.btn:hover { background: rgba(74,55,40,0.06); }
+.btn:active { transform: scale(0.96); }
+.btn-sm { padding: 6px 16px; font-size: 13px; }
+
+/* Badge */
+.badge-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--danger); display: inline-block; animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(1.3); }
+}
+
+/* Account card */
+.account-card {
+  background: linear-gradient(135deg, #F5EDE3 0%, #FBF2E8 50%, #F5EDE3 100%);
+  border-radius: var(--radius-lg); padding: 20px; margin-bottom: 18px;
+  display: flex; align-items: center; gap: 14px; cursor: pointer;
+  border: 2px solid rgba(74,55,40,0.06); box-shadow: var(--shadow-md);
+  transform: rotate(-0.2deg); transition: all 0.3s;
+}
+.account-card:active { transform: scale(0.98); }
+.account-card .avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-pink), var(--accent-blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; border: 3px solid rgba(255,255,255,0.6);
+  box-shadow: var(--shadow-sm); flex-shrink: 0;
+}
+.account-card .info { flex: 1; }
+.account-card .name { font-size: 18px; font-weight: 700; }
+.account-card .id { font-size: 12px; color: #9B8E82; margin-top: 2px; }
+.account-card .chevron { font-size: 20px; color: #9B8E82; transition: transform 0.3s; }
+.account-card.open .chevron { transform: rotate(180deg); }
+
+/* Account dropdown */
+.account-dropdown {
+  display: none; background: var(--card-kraft);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  margin-top: -20px; margin-bottom: 18px; padding: 12px;
+  border: 2px solid rgba(74,55,40,0.06); border-top: none;
+  box-shadow: var(--shadow-md); animation: slideDown 0.3s ease;
+  position: relative; z-index: 1;
+}
+.account-dropdown.show { display: block; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.account-mini {
+  display: flex; align-items: center; gap: 12px; padding: 12px;
+  border-radius: var(--radius-sm); cursor: pointer; transition: background 0.2s;
+  border: 1.5px dashed transparent;
+}
+.account-mini:hover { background: rgba(255,255,255,0.5); }
+.account-mini.selected { background: rgba(255,255,255,0.6); border-color: var(--accent-green); }
+.account-mini .mini-avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.account-mini .mini-name { font-size: 14px; font-weight: 600; }
+.account-mini .mini-id { font-size: 11px; color: #9B8E82; }
+.account-mini .mini-check { color: var(--success); font-size: 18px; }
+
+.add-account {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 12px; color: #9B8E82; font-size: 14px; cursor: pointer;
+  border-radius: var(--radius-sm); transition: background 0.2s;
+}
+.add-account:hover { background: rgba(255,255,255,0.4); }
+
+/* Section title */
+.section-title {
+  font-size: 14px; font-weight: 700; margin-bottom: 10px; padding-left: 4px;
+  letter-spacing: 1px; display: flex; align-items: center; gap: 6px;
+}
+.section-title::before {
+  content: ''; display: inline-block; width: 4px; height: 16px;
+  background: var(--accent-pink); border-radius: 2px;
+}
+
+/* Task status card */
+.task-status-card {
+  background: var(--card-kraft); border-radius: var(--radius-md);
+  padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 14px;
+  border: 1.5px solid rgba(74,55,40,0.06); box-shadow: var(--shadow-sm); transition: transform 0.2s;
+}
+.task-status-card:nth-child(2) { transform: rotate(-0.3deg); }
+.task-status-card:nth-child(3) { transform: rotate(0.3deg); }
+.task-status-card:nth-child(4) { transform: rotate(-0.2deg); }
+.task-status-card:active { transform: scale(0.98) rotate(0); }
+
+.task-icon-box {
+  width: 48px; height: 48px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.task-icon-box.sign { background: rgba(232,196,196,0.3); }
+.task-icon-box.post { background: rgba(196,215,232,0.3); }
+.task-icon-box.msg { background: rgba(200,224,200,0.3); }
+
+.task-info { flex: 1; }
+.task-info .task-name { font-size: 15px; font-weight: 600; }
+.task-info .task-desc { font-size: 12px; color: #9B8E82; margin-top: 2px; }
+
+/* Alert card */
+.alert-card {
+  background: linear-gradient(135deg, #FFF5F5 0%, #F5EDE3 100%);
+  border: 2px dashed var(--accent-pink); border-radius: var(--radius-md);
+  padding: 16px; margin-bottom: 14px; display: flex; align-items: center;
+  gap: 12px; cursor: pointer; transition: all 0.2s;
+}
+.alert-card:active { transform: scale(0.98); }
+.alert-card .bell-icon {
+  font-size: 32px;
+  animation: bellShake 0.5s ease infinite;
+  animation-play-state: paused;
+}
+.alert-card.has-alert .bell-icon { animation-play-state: running; }
+@keyframes bellShake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+.alert-card .alert-info { flex: 1; }
+.alert-card .alert-title { font-size: 14px; font-weight: 700; }
+.alert-card .alert-detail { font-size: 12px; color: var(--danger); margin-top: 4px; font-weight: 500; }
+.alert-card .alert-arrow { font-size: 16px; color: #9B8E82; }
+
+/* Task sub-tabs */
+.tab-nav {
+  display: flex; gap: 8px; margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(74,55,40,0.12); overflow-x: auto;
+}
+.tab-nav::-webkit-scrollbar { display: none; }
+.tab-nav-item {
+  padding: 8px 20px; border-radius: 20px; font-size: 14px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; color: #9B8E82; transition: all 0.2s;
+  border: 1.5px solid transparent;
+}
+.tab-nav-item.active { background: var(--accent-pink); color: var(--text-ink); border-color: rgba(74,55,40,0.15); }
+.tab-nav-item:hover { background: rgba(232,196,196,0.3); }
+.task-panel { display: none; }
+.task-panel.active { display: block; animation: pageIn 0.3s ease; }
+
+/* Tags */
+.tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+  background: rgba(255,255,255,0.5); border: 1.5px solid rgba(74,55,40,0.1);
+  border-radius: 20px; font-size: 13px; cursor: grab; transition: all 0.2s;
+}
+.tag:active { cursor: grabbing; transform: scale(1.05); }
+.tag .tag-del { cursor: pointer; font-size: 14px; color: #9B8E82; transition: color 0.2s; }
+.tag .tag-del:hover { color: var(--danger); }
+.add-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 16px;
+  border: 2px dashed rgba(74,55,40,0.2); border-radius: 20px;
+  font-size: 13px; color: #9B8E82; cursor: pointer; transition: all 0.2s;
+}
+.add-chip:hover { border-color: var(--text-ink); color: var(--text-ink); }
+
+/* Task config */
+.task-config-card {
+  background: rgba(255,255,255,0.4); border-radius: var(--radius-md);
+  padding: 14px; margin-bottom: 8px; border: 1.5px solid rgba(74,55,40,0.06);
+}
+.task-config-card .config-row {
+  display: flex; align-items: center; justify-content: space-between; padding: 8px 0;
+}
+.task-config-card .config-row + .config-row { border-top: 1px dashed rgba(74,55,40,0.08); }
+.task-config-card .config-label { font-size: 13px; color: #9B8E82; }
+.task-config-card .config-value { font-size: 14px; font-weight: 600; }
+
+/* Monitor */
+.monitor-artist-card {
+  background: var(--card-kraft); border-radius: var(--radius-md);
+  padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+  border: 1.5px solid rgba(74,55,40,0.06); box-shadow: var(--shadow-sm);
+}
+.monitor-artist-card .artist-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.monitor-artist-card .artist-info { flex: 1; }
+.monitor-artist-card .artist-name { font-size: 16px; font-weight: 700; }
+.monitor-artist-card .artist-aliases { font-size: 12px; color: #9B8E82; margin-top: 2px; }
+.artist-status {
+  font-size: 12px; padding: 4px 10px; border-radius: 12px; font-weight: 600;
+}
+.artist-status.monitoring { background: rgba(200,224,200,0.4); color: var(--success); }
+.artist-status.no-hit { background: rgba(196,139,139,0.15); color: #9B8E82; }
+
+.history-item {
+  background: rgba(255,255,255,0.5); border-radius: var(--radius-sm);
+  padding: 12px; margin-bottom: 8px; border-left: 3px solid var(--accent-pink);
+}
+.history-item .history-time { font-size: 12px; color: #9B8E82; }
+.history-item .history-title { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.history-item .history-rank {
+  display: inline-block; padding: 2px 8px; background: var(--accent-pink);
+  color: var(--text-ink); border-radius: 10px; font-size: 12px; font-weight: 700; margin-top: 4px;
+}
+
+/* Profile */
+.profile-section { margin-bottom: 16px; }
+.profile-section .section-header {
+  font-size: 12px; color: #9B8E82; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 2px; margin-bottom: 8px; padding-left: 4px;
+}
+.menu-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; background: rgba(255,255,255,0.4);
+  border-radius: var(--radius-sm); margin-bottom: 4px; cursor: pointer; transition: background 0.2s;
+}
+.menu-item:hover { background: rgba(255,255,255,0.7); }
+.menu-item .menu-left { display: flex; align-items: center; gap: 10px; }
+.menu-item .menu-icon { font-size: 20px; }
+.menu-item .menu-label { font-size: 15px; font-weight: 500; }
+.menu-item .menu-right { font-size: 14px; color: #9B8E82; }
+
+/* Toast */
+.toast {
+  position: absolute; top: 60px; left: 50%; transform: translateX(-50%);
+  background: var(--text-ink); color: var(--bg-paper); padding: 12px 24px;
+  border-radius: 24px; font-size: 14px; font-weight: 600; z-index: 100;
+  opacity: 0; transition: opacity 0.3s; pointer-events: none; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* Overlay & Modal */
+.overlay {
+  position: absolute; inset: 0; background: rgba(74,55,40,0.3);
+  z-index: 50; display: none; align-items: center; justify-content: center;
+}
+.overlay.show { display: flex; }
+.modal {
+  background: var(--bg-paper); border-radius: var(--radius-lg);
+  padding: 24px; width: 85%; text-align: center; box-shadow: 0 4px 16px rgba(74,55,40,0.15);
+  clip-path: polygon(
+    0% 8px, 8px 0%, 92% 4px, 100% 12px,
+    100% calc(100% - 8px), 94% 100%, 6% calc(100% - 4px), 0% calc(100% - 12px)
+  );
+}
+.modal h3 { font-size: 17px; margin-bottom: 8px; }
+.modal p { font-size: 13px; color: #9B8E82; margin-bottom: 20px; line-height: 1.6; }
+.modal .modal-actions { display: flex; gap: 10px; justify-content: center; }
+
+/* Letter reveal */
+.letter-reveal {
+  position: absolute; inset: 0; background: var(--bg-paper); z-index: 40;
+  display: none; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px; text-align: center;
+}
+.letter-reveal.show { display: flex; animation: letterOpen 0.6s ease forwards; }
+@keyframes letterOpen {
+  0% { clip-path: inset(0 0 100% 0); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+.letter-reveal .letter-icon { font-size: 64px; margin-bottom: 16px; }
+.letter-reveal .letter-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.letter-reveal .letter-content {
+  font-size: 14px; color: #9B8E82; line-height: 1.8; text-align: left;
+  background: rgba(255,255,255,0.5); padding: 20px; border-radius: var(--radius-sm); width: 100%;
+}
+
+/* ========== Right: PRD Document Panel ========== */
+.doc-panel {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 32px 40px;
+  background: var(--bg-paper);
+}
+.doc-panel::-webkit-scrollbar { width: 6px; }
+.doc-panel::-webkit-scrollbar-track { background: transparent; }
+.doc-panel::-webkit-scrollbar-thumb { background: rgba(74,55,40,0.12); border-radius: 3px; }
+
+/* PRD Typography */
+.doc-panel h1 {
+  font-size: 28px; font-weight: 800; letter-spacing: 2px;
+  padding-bottom: 16px; margin-bottom: 24px;
+  border-bottom: 3px double rgba(74,55,40,0.2);
+  text-align: center;
+}
+.doc-panel h2 {
+  font-size: 20px; font-weight: 700; margin: 36px 0 16px; padding-left: 12px;
+  border-left: 4px solid var(--accent-pink); letter-spacing: 1px;
+}
+.doc-panel h3 {
+  font-size: 16px; font-weight: 700; margin: 24px 0 10px;
+  color: var(--text-ink); letter-spacing: 0.5px;
+}
+.doc-panel h4 {
+  font-size: 14px; font-weight: 700; margin: 18px 0 8px;
+  color: #6B5A4A; letter-spacing: 0.5px;
+}
+.doc-panel p {
+  font-size: 14px; line-height: 1.9; color: #5A4A3A; margin-bottom: 10px;
+}
+.doc-panel blockquote {
+  margin: 16px 0; padding: 16px 20px;
+  background: linear-gradient(135deg, rgba(232,196,196,0.15), rgba(196,215,232,0.1));
+  border-left: 4px solid var(--accent-pink); border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 15px; font-weight: 600; color: var(--text-ink); letter-spacing: 0.5px;
+}
+.doc-panel blockquote p { margin: 0; }
+
+/* PRD Tables */
+.doc-panel table {
+  width: 100%; border-collapse: collapse; margin: 12px 0 20px;
+  font-size: 13px; border-radius: var(--radius-sm); overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.doc-panel thead th {
+  background: var(--card-kraft); padding: 10px 14px; text-align: left;
+  font-weight: 700; font-size: 12px; letter-spacing: 1px;
+  border-bottom: 2px solid rgba(74,55,40,0.1);
+}
+.doc-panel tbody td {
+  padding: 10px 14px; border-bottom: 1px solid rgba(74,55,40,0.05);
+  line-height: 1.6; vertical-align: top;
+}
+.doc-panel tbody tr:nth-child(even) { background: rgba(245,237,227,0.4); }
+.doc-panel tbody tr:hover { background: rgba(232,196,196,0.1); }
+.doc-panel td:first-child, .doc-panel th:first-child { padding-left: 16px; }
+.doc-panel td:last-child, .doc-panel th:last-child { padding-right: 16px; }
+
+/* PRD Code blocks */
+.doc-panel pre {
+  background: rgba(74,55,40,0.04); padding: 16px 20px; border-radius: var(--radius-sm);
+  font-size: 13px; line-height: 1.8; overflow-x: auto; margin: 10px 0 16px;
+  border: 1px solid rgba(74,55,40,0.06); font-family: "SF Mono", "Menlo", "Monaco", monospace;
+  white-space: pre;
+}
+
+/* PRD HR */
+.doc-panel hr {
+  border: none; border-top: 1px dashed rgba(74,55,40,0.15); margin: 32px 0;
+}
+
+/* PRD lists */
+.doc-panel ul, .doc-panel ol {
+  margin: 8px 0 16px 20px; font-size: 14px; line-height: 1.9; color: #5A4A3A;
+}
+.doc-panel li { margin-bottom: 4px; }
+
+/* PRD warning box */
+.doc-warning {
+  background: linear-gradient(135deg, rgba(196,139,139,0.12), rgba(232,196,196,0.1));
+  border: 2px solid rgba(196,139,139,0.25); border-radius: var(--radius-md);
+  padding: 20px 24px; margin: 20px 0;
+}
+.doc-warning h3 { margin-top: 0; color: var(--danger); }
+
+/* Color swatches */
+.color-swatches { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.color-swatch {
+  width: 48px; height: 48px; border-radius: 50%; border: 2px solid rgba(74,55,40,0.1);
+  box-shadow: var(--shadow-sm); position: relative; cursor: default;
+  transition: transform 0.2s;
+}
+.color-swatch:hover { transform: scale(1.15); z-index: 1; }
+
+/* ========== View Mode: Proto Only ========== */
+.main-container.view-proto .doc-panel { display: none; }
+.main-container.view-proto .proto-panel { flex: 1; }
+
+/* ========== View Mode: Doc Only ========== */
+.main-container.view-doc .proto-panel { display: none; }
+.main-container.view-doc .doc-panel { padding: 32px 60px; max-width: 900px; margin: 0 auto; }
+
+/* ========== Responsive ========== */
+@media (max-width: 900px) {
+  .main-container { flex-direction: column; }
+  .main-container:not(.view-proto):not(.view-doc) .proto-panel { flex: 0 0 auto; padding: 16px; border-right: none; border-bottom: 1px solid rgba(74,55,40,0.06); }
+  .main-container:not(.view-proto):not(.view-doc) .doc-panel { padding: 24px 20px; }
+  .main-container.view-proto .proto-panel { padding: 16px; }
+  .main-container.view-doc .doc-panel { padding: 24px 20px; max-width: 100%; }
+  .phone-frame { width: 340px; height: 700px; max-height: 60vh; border-radius: 28px; }
+  .header { padding: 0 12px; }
+  .header .logo { font-size: 15px; }
+  .view-toggle { padding: 5px 10px; font-size: 12px; }
+}
+
+@media (max-width: 500px) {
+  .phone-frame { width: 300px; height: 600px; max-height: 55vh; border-radius: 24px; }
+  .doc-panel { padding: 20px 14px !important; }
+  .doc-panel h1 { font-size: 22px; }
+  .doc-panel h2 { font-size: 17px; }
+  .doc-panel table { font-size: 11px; }
+  .doc-panel thead th, .doc-panel tbody td { padding: 6px 8px; }
+  .view-toggles { gap: 2px; }
+  .view-toggle { padding: 4px 8px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== TOP HEADER ========== -->
+<header class="header">
+  <div class="logo"><span>🌸</span> 饭圈小帮手</div>
+  <div class="view-toggles">
+    <button class="view-toggle active" onclick="setView('split')">📱 双栏</button>
+    <button class="view-toggle" onclick="setView('proto')">原型</button>
+    <button class="view-toggle" onclick="setView('doc')">PRD文档</button>
+  </div>
+</header>
+
+<!-- ========== MAIN LAYOUT ========== -->
+<div class="main-container view-split" id="mainContainer">
+
+  <!-- ===== LEFT: PHONE PROTOTYPE ===== -->
+  <div class="proto-panel">
+    <div class="phone-frame" id="app">
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons"><span>5G</span><span>▮▮▮▮</span><span>🔋</span></div>
+      </div>
+      <div class="nav-bar"><span class="title" id="navTitle">饭圈小帮手</span></div>
+      <div class="toast" id="toast"></div>
+
+      <div class="page-container" id="pageContainer">
+
+        <!-- HOME PAGE -->
+        <div class="page active" id="page-home">
+          <div class="account-card" id="accountCard" onclick="toggleAccountDropdown()">
+            <div class="avatar">🌸</div>
+            <div class="info"><div class="name">小鹿爱一博</div><div class="id">@xiaolu_yibo</div></div>
+            <div class="chevron" id="accountChevron">▾</div>
+          </div>
+          <div class="account-dropdown" id="accountDropdown">
+            <div class="account-mini selected" onclick="switchAccount(0, this)">
+              <div class="mini-avatar" style="background:linear-gradient(135deg,#E8C4C4,#C4D7E8)">🌸</div>
+              <div class="mini-info"><div class="mini-name">小鹿爱一博</div><div class="mini-id">@xiaolu_yibo</div></div>
+              <span class="mini-check">✓</span>
+            </div>
+            <div class="account-mini" onclick="switchAccount(1, this)">
+              <div class="mini-avatar" style="background:linear-gradient(135deg,#C8E0C8,#C4D7E8)">🌿</div>
+              <div class="mini-info"><div class="mini-name">小鱼追战战</div><div class="mini-id">@xiaoyu_xz</div></div>
+              <span class="mini-check">✓</span>
+            </div>
+            <div class="account-mini" onclick="switchAccount(2, this)">
+              <div class="mini-avatar" style="background:linear-gradient(135deg,#E8C4C4,#C8E0C8)">💫</div>
+              <div class="mini-info"><div class="mini-name">阿琳的追星号</div><div class="mini-id">@alin_star</div></div>
+              <span class="mini-check">✓</span>
+            </div>
+            <div class="add-account" onclick="showToast('功能开发中')"><span>＋</span> 添加账号</div>
+          </div>
+
+          <div class="section-title">📋 今日任务</div>
+          <div class="task-status-card">
+            <div class="task-icon-box sign">📝</div>
+            <div class="task-info"><div class="task-name">超话签到</div><div class="task-desc">已签到 8/8 个超话</div></div>
+            <span class="stamp stamp-success">完成</span>
+          </div>
+          <div class="task-status-card">
+            <div class="task-icon-box post">✉️</div>
+            <div class="task-info"><div class="task-name">超话发帖</div><div class="task-desc">已发送 3 篇帖子</div></div>
+            <span class="stamp stamp-success">完成</span>
+          </div>
+          <div class="task-status-card">
+            <div class="task-icon-box msg">💬</div>
+            <div class="task-info"><div class="task-name">好友私信</div><div class="task-desc">已发送 12/20 人</div></div>
+            <span class="stamp stamp-pending">进行中</span>
+          </div>
+
+          <div class="section-title" style="margin-top:6px;">🔔 热搜监控</div>
+          <div class="alert-card has-alert" onclick="openLetter()">
+            <span class="bell-icon">🔔</span>
+            <div class="alert-info"><div class="alert-title">命中提醒</div><div class="alert-detail">「王一博」登上热搜第 3 位！</div></div>
+            <span class="badge-dot"></span><span class="alert-arrow">→</span>
+          </div>
+          <div class="alert-card" onclick="switchTab('monitor')">
+            <span style="font-size:28px;">📊</span>
+            <div class="alert-info"><div class="alert-title">监控状态</div><div class="alert-detail" style="color:#9B8E82;">3 位艺人监控中 · 今日命中 2 次</div></div>
+            <span class="alert-arrow">→</span>
+          </div>
+        </div>
+
+        <!-- TASKS PAGE -->
+        <div class="page" id="page-tasks">
+          <div class="tab-nav">
+            <div class="tab-nav-item active" onclick="switchTaskTab('sign', this)">📝 签到设置</div>
+            <div class="tab-nav-item" onclick="switchTaskTab('post', this)">✉️ 发帖设置</div>
+            <div class="tab-nav-item" onclick="switchTaskTab('msg', this)">💬 私信设置</div>
+          </div>
+          <div class="task-panel active" id="panel-sign">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:13px;color:#9B8E82;">已选超话 <b style="color:var(--text-ink)">8</b>/10</span>
+              <span style="font-size:12px;color:#9B8E82;cursor:pointer;" onclick="showToast('签到日志 →')">📅 签到日志</span>
+            </div>
+            <div class="tag-list">
+              <div class="tag">王一博<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">UNIQ-王一博<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">王一博0805<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">博君一肖<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">天天向上<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">这就是街舞<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">陈情令<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">有翡<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="add-chip" onclick="showToast('搜索超话')">＋ 添加超话</div>
+            </div>
+            <div class="task-config-card">
+              <div class="config-row"><span class="config-label">签到时间</span><span class="config-value">每日 08:15 ⚙</span></div>
+              <div class="config-row"><span class="config-label">签到间隔</span><span class="config-value">3~5 秒随机</span></div>
+              <div class="config-row"><span class="config-label">失败重试</span><span class="config-value" style="color:#9B8E82;">不重试，次日继续</span></div>
+            </div>
+          </div>
+          <div class="task-panel" id="panel-post">
+            <div style="font-size:13px;color:#9B8E82;margin-bottom:12px;">已配置 <b style="color:var(--text-ink)">3</b> 个发帖任务</div>
+            <div class="task-config-card" style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <b>王一博 超话</b><span class="stamp stamp-success" style="font-size:10px;padding:2px 8px;">今日已发</span>
+              </div>
+              <div style="font-size:12px;color:#9B8E82;line-height:1.6;">文案：早上好☀️ 又是想你的一天 #王一博#<br>配图：3 张（手绘早安系列）</div>
+            </div>
+            <div class="task-config-card" style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <b>UNIQ-王一博 超话</b><span class="stamp stamp-success" style="font-size:10px;padding:2px 8px;">今日已发</span>
+              </div>
+              <div style="font-size:12px;color:#9B8E82;line-height:1.6;">文案：新的一天，继续加油💪 #UNIQ-王一博#<br>配图：1 张（相册上传）</div>
+            </div>
+            <div class="task-config-card" style="margin-bottom:12px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+                <b>这就是街舞 超话</b><span class="stamp stamp-success" style="font-size:10px;padding:2px 8px;">今日已发</span>
+              </div>
+              <div style="font-size:12px;color:#9B8E82;line-height:1.6;">文案：期待下一季的舞台🔥 #这就是街舞#<br>配图：无</div>
+            </div>
+            <div class="task-config-card">
+              <div class="config-row"><span class="config-label">发送时间</span><span class="config-value">每日 08:30 ⚙</span></div>
+              <div class="config-row"><span class="config-label">发送间隔</span><span class="config-value">10~15 秒随机</span></div>
+            </div>
+          </div>
+          <div class="task-panel" id="panel-msg">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span style="font-size:13px;color:#9B8E82;">已选好友 <b style="color:var(--text-ink)">15</b>/20</span>
+              <span style="font-size:12px;color:var(--accent-pink);cursor:pointer;" onclick="showToast('刷新好友列表')">🔄 刷新列表</span>
+            </div>
+            <div class="tag-list">
+              <div class="tag">博博家的小可爱<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">一博的摩托姐姐<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">战战的小飞侠<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">追星少女阿琳<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="tag">奶茶不加糖<span class="tag-del" onclick="this.parentElement.remove()">×</span></div>
+              <div class="add-chip">＋ 选择好友</div>
+            </div>
+            <div class="task-config-card">
+              <div class="config-row"><span class="config-label">消息内容</span><span class="config-value" style="font-size:20px;">？</span></div>
+              <div class="config-row"><span class="config-label">每日上限</span><span class="config-value">20 人</span></div>
+              <div class="config-row"><span class="config-label">发送时间</span><span class="config-value">每日 10:00 ⚙</span></div>
+              <div class="config-row"><span class="config-label">发送间隔</span><span class="config-value">30~60 秒随机</span></div>
+              <div class="config-row"><span class="config-label">去重规则</span><span class="config-value">同日不重复发送</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MONITOR PAGE -->
+        <div class="page" id="page-monitor">
+          <div class="section-title">🎯 监控对象</div>
+          <div class="monitor-artist-card">
+            <div class="artist-avatar" style="background:linear-gradient(135deg,#E8C4C4,#F5EDE3)">🌟</div>
+            <div class="artist-info"><div class="artist-name">王一博</div><div class="artist-aliases">别名：一博、Yibo、王天天</div></div>
+            <span class="artist-status monitoring">监控中</span>
+          </div>
+          <div class="monitor-artist-card">
+            <div class="artist-avatar" style="background:linear-gradient(135deg,#C4D7E8,#F5EDE3)">⭐</div>
+            <div class="artist-info"><div class="artist-name">肖战</div><div class="artist-aliases">别名：战战、XZ</div></div>
+            <span class="artist-status monitoring">监控中</span>
+          </div>
+          <div class="monitor-artist-card">
+            <div class="artist-avatar" style="background:linear-gradient(135deg,#C8E0C8,#F5EDE3)">💎</div>
+            <div class="artist-info"><div class="artist-name">赵丽颖</div><div class="artist-aliases">别名：颖宝</div></div>
+            <span class="artist-status no-hit">今日暂无</span>
+          </div>
+          <div style="text-align:center;margin:10px 0;"><button class="btn btn-sm" onclick="showToast('添加监控艺人')">＋ 添加监控</button></div>
+
+          <div class="section-title" style="margin-top:6px;">📰 命中记录</div>
+          <div class="history-item"><div class="history-time">今天 10:25</div><div class="history-title">王一博 新歌首发</div><span class="history-rank">热搜第 3 位</span></div>
+          <div class="history-item"><div class="history-time">今天 08:15</div><div class="history-title">肖战 最新路透</div><span class="history-rank">热搜第 8 位</span></div>
+          <div class="history-item"><div class="history-time">昨天 21:30</div><div class="history-title">王一博 这就是街舞</div><span class="history-rank">热搜第 15 位</span></div>
+          <div class="history-item"><div class="history-time">昨天 14:20</div><div class="history-title">肖战 米兰时装周</div><span class="history-rank">热搜第 1 位</span></div>
+          <div class="history-item"><div class="history-time">前天 19:45</div><div class="history-title">王一博 新综艺路透</div><span class="history-rank">热搜第 6 位</span></div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div class="page" id="page-profile">
+          <div class="profile-section">
+            <div class="section-header">账号管理</div>
+            <div class="menu-item" onclick="showToast('账号列表')"><div class="menu-left"><span class="menu-icon">👤</span><span class="menu-label">多账号管理</span></div><span class="menu-right">3 个账号 →</span></div>
+            <div class="menu-item" onclick="showToast('绑定新账号')"><div class="menu-left"><span class="menu-icon">➕</span><span class="menu-label">绑定新账号</span></div><span class="menu-right">→</span></div>
+          </div>
+          <div class="profile-section">
+            <div class="section-header">功能设置</div>
+            <div class="menu-item" onclick="showToast('默认配图库')"><div class="menu-left"><span class="menu-icon">🖼️</span><span class="menu-label">默认配图库</span></div><span class="menu-right">20 张 →</span></div>
+            <div class="menu-item" onclick="showToast('皮肤设置')"><div class="menu-left"><span class="menu-icon">🎨</span><span class="menu-label">皮肤设置</span></div><span class="menu-right">手绘暖调 →</span></div>
+            <div class="menu-item" onclick="showToast('通知设置')"><div class="menu-left"><span class="menu-icon">🔔</span><span class="menu-label">通知设置</span></div><span class="menu-right">→</span></div>
+          </div>
+          <div class="profile-section">
+            <div class="section-header">帮助与关于</div>
+            <div class="menu-item" onclick="showToast('使用帮助')"><div class="menu-left"><span class="menu-icon">📖</span><span class="menu-label">使用帮助</span></div><span class="menu-right">→</span></div>
+            <div class="menu-item" onclick="openRiskModal()"><div class="menu-left"><span class="menu-icon">⚠️</span><span class="menu-label">风险提示</span></div><span class="menu-right">→</span></div>
+            <div class="menu-item" onclick="showToast('关于我们')"><div class="menu-left"><span class="menu-icon">ℹ️</span><span class="menu-label">关于我们</span></div><span class="menu-right">V1.0 →</span></div>
+          </div>
+          <div style="text-align:center;padding:20px;color:#9B8E82;font-size:12px;">
+            饭圈小帮手 V1.0<br><span style="opacity:0.6;">让机器替你做完重复的事<br>你只做有温度的事</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('home')"><span class="tab-icon">🏠</span><span class="tab-label">首页</span></div>
+        <div class="tab-item" onclick="switchTab('tasks')"><span class="tab-icon">📋</span><span class="tab-label">任务</span></div>
+        <div class="tab-item" onclick="switchTab('monitor')"><span class="tab-icon">🔔</span><span class="tab-label">监控</span></div>
+        <div class="tab-item" onclick="switchTab('profile')"><span class="tab-icon">👤</span><span class="tab-label">我的</span></div>
+      </div>
+
+      <!-- Letter Reveal -->
+      <div class="letter-reveal" id="letterReveal">
+        <div class="letter-icon">✉️</div>
+        <div class="letter-title">🔔 热搜命中提醒</div>
+        <div class="letter-content">
+          <p><b>词条：</b>王一博 新歌首发</p>
+          <p><b>排名：</b>热搜第 3 位</p>
+          <p><b>时间：</b>2026年5月13日 10:25</p>
+          <hr style="border:none;border-top:1px dashed rgba(74,55,40,0.15);margin:12px 0;">
+          <p style="font-size:12px;color:#9B8E82;"><b>话题概述：</b>王一博今日发布全新单曲，粉丝热情讨论中，话题阅读量超2亿。</p>
+          <p style="font-size:12px;color:#9B8E82;margin-top:8px;"><b>热门观点：</b>大多数粉丝对新歌风格表示惊喜，认为这是王一博音乐路上的新突破。部分路人也给出好评，称"意外好听"。</p>
+        </div>
+        <button class="btn btn-sm" style="margin-top:16px;" onclick="closeLetter()">📋 一键复制文案</button>
+        <button class="btn btn-sm" style="margin-top:8px;background:transparent;border-color:rgba(74,55,40,0.2);" onclick="closeLetter()">关闭</button>
+      </div>
+
+      <!-- Risk Modal -->
+      <div class="overlay" id="riskOverlay" onclick="closeRiskModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+          <h3>⚠️ 重要风险提示</h3>
+          <p style="font-size:13px;text-align:left;line-height:1.8;">本产品通过模拟用户操作方式实现自动化功能，<b style="color:var(--danger);">存在被新浪微博平台判定为异常行为的风险</b>，可能导致：</p>
+          <p style="font-size:13px;text-align:left;color:var(--danger);line-height:1.8;">• 账号被限制部分功能（如禁言、限制私信）<br>• 账号被暂时或永久封禁</p>
+          <p style="font-size:12px;text-align:left;color:#9B8E82;line-height:1.8;"><b>使用建议：</b>请勿用于重要账号或实名认证账号，建议使用小号体验。如账号出现异常，请立即停止使用本工具。</p>
+          <div class="modal-actions"><button class="btn btn-sm" style="background:rgba(74,55,40,0.05);" onclick="closeRiskModal()">我知道了</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== RIGHT: PRD DOCUMENT ===== -->
+  <div class="doc-panel" id="docPanel">
+
+    <h1>饭圈小帮手<br>产品需求文档（PRD）</h1>
+
+    <!-- 文档信息 -->
+    <h2>文档信息</h2>
+    <table>
+      <thead><tr><th style="width:120px">项目</th><th>内容</th></tr></thead>
+      <tbody>
+        <tr><td>产品名称</td><td>饭圈小帮手（暂定名）</td></tr>
+        <tr><td>产品定位</td><td>面向饭圈用户的新浪微博代运营工具小程序</td></tr>
+        <tr><td>版本号</td><td>V1.0</td></tr>
+        <tr><td>目标用户</td><td>追星个人用户（16-28岁，以女性为主）</td></tr>
+        <tr><td>视觉风格</td><td>手绘艺术风 — 暖调纸色 + 墨迹水彩</td></tr>
+        <tr><td>文档状态</td><td>初稿</td></tr>
+        <tr><td>创建日期</td><td>2026年5月11日</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 一、产品概述 -->
+    <h2>一、产品概述</h2>
+
+    <h3>1.1 产品背景</h3>
+    <p>饭圈用户每天需要在新浪微博完成大量重复性操作：超话签到做数据、超话发帖保持活跃度、与互关好友互动维持关系、实时监控偶像热搜舆情。这些操作耗时且机械，用户需要一个工具来自动化完成。</p>
+
+    <h3>1.2 产品目标</h3>
+    <table>
+      <thead><tr><th>目标</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>自动化</td><td>帮助用户自动完成每日微博常规操作，节省时间</td></tr>
+        <tr><td>实时性</td><td>实时监控偶像热搜动态，第一时间获取舆情信息</td></tr>
+        <tr><td>多账号</td><td>最多支持 3 个账号绑定，满足多号管理需求</td></tr>
+        <tr><td>体验感</td><td>以手绘艺术风格提供有温度的交互体验</td></tr>
+      </tbody>
+    </table>
+
+    <h3>1.3 核心价值主张</h3>
+    <blockquote><p>让机器替你做完重复的事，你只做有温度的事。</p></blockquote>
+
+    <hr>
+
+    <!-- 二、用户画像 -->
+    <h2>二、用户画像与使用场景</h2>
+
+    <h3>2.1 目标用户群体</h3>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>描述</th></tr></thead>
+      <tbody>
+        <tr><td>年龄范围</td><td>16-28 岁</td></tr>
+        <tr><td>性别分布</td><td>以女性为主</td></tr>
+        <tr><td>职业身份</td><td>学生、年轻上班族</td></tr>
+        <tr><td>核心特征</td><td>追星族、饭圈用户，有固定偶像</td></tr>
+        <tr><td>核心痛点</td><td>手动签到太累、错过热搜消息、管理小号繁琐</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.2 用户痛点分析</h3>
+    <table>
+      <thead><tr><th>痛点</th><th>描述</th><th>我们的方案</th></tr></thead>
+      <tbody>
+        <tr><td>签到繁琐</td><td>每天需要在多个超话逐一签到</td><td>自动批量签到</td></tr>
+        <tr><td>发帖耗时</td><td>每天需要在超话发帖保持活跃</td><td>预设文案自动发送</td></tr>
+        <tr><td>好友互动</td><td>需要维持互关好友互动频率</td><td>批量自动私信</td></tr>
+        <tr><td>热搜遗漏</td><td>偶像上热搜不能第一时间知道</td><td>自动监测+即时推送</td></tr>
+      </tbody>
+    </table>
+
+    <h3>2.3 典型使用场景</h3>
+    <p><b>场景一：睡前设置，醒来全搞定</b> — 小鹿晚上睡前打开小程序，确认三个任务都已设置好。第二天早上系统自动执行完毕，她打开小程序看到三个绿色的完成标记，满意地开始新的一天。</p>
+    <p><b>场景二：偶像上热搜，第一时间知道</b> — 正在上班的小鱼收到小程序推送："🔔 你关注的「王一博」登上热搜第 3 位！"她打开监控页面，看到了词条下的热门图文摘要，一键复制文案发到了粉丝群。</p>
+    <p><b>场景三：多号切换管理</b> — 阿琳有 3 个微博小号，分别追不同的明星。她在小程序里绑定了所有账号，首页下拉即可切换，每个号独立设置任务，互不干扰。</p>
+
+    <hr>
+
+    <!-- 三、功能需求 -->
+    <h2>三、功能需求详述</h2>
+
+    <h3>F1：多账号管理体系</h3>
+    <h4>F1.1 账号绑定</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>用户输入新浪微博账号和密码完成绑定</td></tr>
+        <tr><td>绑定上限</td><td>最多 3 个账号</td></tr>
+        <tr><td>登录方式</td><td>账号 + 密码（模拟登录验证）</td></tr>
+        <tr><td>安全机制</td><td>密码经 AES-256 加密后存储于小程序本地，不上传服务器</td></tr>
+        <tr><td>异常处理</td><td>密码错误时提示重新输入；触发风控验证时引导用户手动完成</td></tr>
+        <tr><td>风险告知</td><td>绑定前弹出风险提示，用户确认后方可继续</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F1.2 账号切换</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>首页展示当前账号，支持快速切换</td></tr>
+        <tr><td>交互方式</td><td>点击首页头像区域，下拉展开账号卡片列表</td></tr>
+        <tr><td>视觉设计</td><td>手绘小卡片样式，每张卡片配对应艺人手绘头像占位</td></tr>
+        <tr><td>切换效果</td><td>卡片翻转动画，新账号信息从卡片另一面呈现</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F1.3 账号删除</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>用户可解绑已绑定的账号</td></tr>
+        <tr><td>删除规则</td><td>解绑后清除该账号所有本地数据及任务配置</td></tr>
+        <tr><td>确认机制</td><td>二次确认弹窗，防止误删</td></tr>
+      </tbody>
+    </table>
+
+    <h3>F2：每日超话签到</h3>
+    <h4>F2.1 超话设置</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>用户搜索并选择要签到的超话，保存为签到列表</td></tr>
+        <tr><td>数量上限</td><td>每个账号最多设置 10 个超话</td></tr>
+        <tr><td>搜索功能</td><td>支持超话名称模糊搜索</td></tr>
+        <tr><td>展示方式</td><td>已选超话以手绘标签卡片展示</td></tr>
+        <tr><td>排序操作</td><td>支持拖拽排序和左滑删除</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F2.2 自动签到</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>触发时间</td><td>用户自定义，默认每日 08:15</td></tr>
+        <tr><td>执行逻辑</td><td>按列表顺序依次签到，每次间隔 3-5 秒随机延迟</td></tr>
+        <tr><td>结果状态</td><td>签到成功 / 已签到（跳过）/ 签到失败</td></tr>
+        <tr><td>重试机制</td><td>单次失败不重试，次日继续执行</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F2.3 签到日志</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>日历视图展示每日签到结果</td></tr>
+        <tr><td>视觉设计</td><td>手绘日历风格，签到成功日期画圈标记，失败日期灰色显示</td></tr>
+        <tr><td>详情查看</td><td>点击具体日期可查看当日每个超话签到详情</td></tr>
+      </tbody>
+    </table>
+
+    <h3>F3：每日超话发帖</h3>
+    <h4>F3.1 发帖设置</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>为指定超话设置每日自动发帖任务</td></tr>
+        <tr><td>配置规则</td><td>每个超话可独立设置文案和配图</td></tr>
+        <tr><td>默认文案</td><td>"早上好☀️ 又是想你的一天 #超话名称#"</td></tr>
+        <tr><td>自定义</td><td>支持用户自行编辑文案，可插入超话标签变量</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F3.2 配图管理</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>用户可为发帖任务添加配图</td></tr>
+        <tr><td>图片来源</td><td>手机相册上传 / 系统默认手绘风格图片库 / 不配图</td></tr>
+        <tr><td>数量限制</td><td>最多 9 张图片</td></tr>
+        <tr><td>默认图库</td><td>系统提供 20 张手绘早安主题插图</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F3.3 自动发帖</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>触发时间</td><td>用户自定义，默认每日 08:30</td></tr>
+        <tr><td>执行逻辑</td><td>按列表顺序依次发帖，每次间隔 10-15 秒随机延迟</td></tr>
+        <tr><td>结果反馈</td><td>发帖成功（附帖子链接）/ 发帖失败（显示原因）</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F3.4 发帖记录</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>列表展示历史发帖记录</td></tr>
+        <tr><td>展示内容</td><td>时间、超话名称、内容摘要、执行状态</td></tr>
+        <tr><td>筛选功能</td><td>支持按超话、状态筛选</td></tr>
+      </tbody>
+    </table>
+
+    <h3>F4：互关好友私信</h3>
+    <h4>F4.1 好友列表获取</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>通过模拟请求获取当前账号的互关好友列表</td></tr>
+        <tr><td>更新机制</td><td>用户手动触发刷新 / 首次绑定账号时自动获取</td></tr>
+        <tr><td>展示方式</td><td>好友头像 + 昵称列表，支持勾选需要私信的好友</td></tr>
+        <tr><td>便捷操作</td><td>全选/反选/按首字母筛选</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F4.2 私信设置</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>消息内容</td><td>固定发送："？"（英文问号），支持用户自定义</td></tr>
+        <tr><td>发送上限</td><td>每日最多 20 人，降低异常行为风险</td></tr>
+        <tr><td>触发时间</td><td>用户自定义，默认每日 10:00</td></tr>
+        <tr><td>发送间隔</td><td>每人之间间隔 30-60 秒随机延迟</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F4.3 发送记录</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>列表展示私信发送记录</td></tr>
+        <tr><td>去重规则</td><td>同一好友当日发送过不再重复发送</td></tr>
+        <tr><td>记录内容</td><td>好友昵称、发送时间、发送状态</td></tr>
+      </tbody>
+    </table>
+
+    <h3>F5：明星热搜监控</h3>
+    <h4>F5.1 监控对象设置</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>用户添加关注的明星艺人作为监控对象</td></tr>
+        <tr><td>数量上限</td><td>每个账号最多监控 5 位艺人</td></tr>
+        <tr><td>关键词设置</td><td>自动使用艺人姓名，支持用户补充别名/昵称</td></tr>
+        <tr><td>管理操作</td><td>支持增删改，实时生效</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F5.2 热搜检测</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>检测范围</td><td>新浪微博热搜榜前 50 条</td></tr>
+        <tr><td>检测频率</td><td>每 5 分钟轮询一次</td></tr>
+        <tr><td>匹配规则</td><td>热搜词条包含监控对象的姓名或用户设置的别名</td></tr>
+        <tr><td>运行方式</td><td>后台静默执行，不影响前台操作</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F5.3 命中提醒</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>推送方式</td><td>微信小程序服务通知 / 首页红点提醒</td></tr>
+        <tr><td>提醒内容</td><td>词条名称、当前热搜排名、命中时间</td></tr>
+        <tr><td>视觉呈现</td><td>手绘信封拆开动画，仪式感强</td></tr>
+      </tbody>
+    </table>
+
+    <h4>F5.4 图文整理</h4>
+    <table>
+      <thead><tr><th style="width:100px">属性</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>功能描述</td><td>自动抓取该词条下的热门微博内容进行概括总结</td></tr>
+        <tr><td>输出内容</td><td>词条话题概述 + 热门观点摘要 + 代表性图文集合</td></tr>
+        <tr><td>展示样式</td><td>手绘信纸卡片，可上下滚动浏览</td></tr>
+        <tr><td>用户操作</td><td>一键复制整理好的文案 / 保存配图到手机相册</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 四、页面架构 -->
+    <h2>四、页面架构</h2>
+    <h3>4.1 整体结构</h3>
+    <pre>├── 首页（工作台）
+│   ├── [顶部] 当前账号卡片（下拉切换账号）
+│   ├── [今日任务] 任务状态卡片（签到 / 发帖 / 私信）
+│   ├── [监控提醒] 热搜命中入口（有红点时铃铛动效）
+│   └── [底部导航] 首页 · 任务 · 监控 · 我的
+│
+├── 任务页
+│   ├── [Tab 切换] 签到 / 发帖 / 私信
+│   ├── [内容区] 各任务设置列表 + 添加按钮
+│   └── [入口] 右上角执行日志
+│
+├── 监控页
+│   ├── [列表区] 已监控艺人卡片
+│   ├── [历史区] 热搜命中记录
+│   └── [操作区] 添加监控按钮
+│
+└── 我的页
+    ├── 多账号管理
+    ├── 默认配图库
+    ├── 皮肤设置
+    ├── 使用帮助
+    ├── 风险提示
+    └── 关于我们</pre>
+
+    <hr>
+
+    <!-- 五、视觉设计规范 -->
+    <h2>五、视觉设计规范</h2>
+
+    <h3>5.1 设计关键词</h3>
+    <blockquote><p>手绘 · 暖调 · 水彩 · 便签 · 涂鸦感 · 不规则 · 有温度</p></blockquote>
+
+    <h3>5.2 配色方案</h3>
+    <table>
+      <thead><tr><th>用途</th><th>色值</th><th>说明</th><th style="width:60px">色样</th></tr></thead>
+      <tbody>
+        <tr><td>主背景</td><td><code>#FBF7F0</code></td><td>暖调纸色</td><td><div style="width:36px;height:36px;background:#FBF7F0;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>次级卡片</td><td><code>#F5EDE3</code></td><td>牛皮纸底色</td><td><div style="width:36px;height:36px;background:#F5EDE3;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>主文字</td><td><code>#4A3728</code></td><td>深棕墨迹色</td><td><div style="width:36px;height:36px;background:#4A3728;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>点缀色-粉</td><td><code>#E8C4C4</code></td><td>水彩淡粉晕染</td><td><div style="width:36px;height:36px;background:#E8C4C4;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>点缀色-蓝</td><td><code>#C4D7E8</code></td><td>水彩淡蓝晕染</td><td><div style="width:36px;height:36px;background:#C4D7E8;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>点缀色-绿</td><td><code>#C8E0C8</code></td><td>水彩淡绿晕染</td><td><div style="width:36px;height:36px;background:#C8E0C8;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>成功状态</td><td><code>#7B8D6B</code></td><td>复古绿</td><td><div style="width:36px;height:36px;background:#7B8D6B;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+        <tr><td>失败状态</td><td><code>#C48B8B</code></td><td>灰粉红</td><td><div style="width:36px;height:36px;background:#C48B8B;border-radius:50%;border:2px solid rgba(74,55,40,0.1);"></div></td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.3 组件风格</h3>
+    <table>
+      <thead><tr><th>组件</th><th>样式说明</th></tr></thead>
+      <tbody>
+        <tr><td>便签卡片</td><td>浅黄底 + 微斜摆放感 + 边缘阴影</td></tr>
+        <tr><td>任务卡片</td><td>3D 微立体 + 手工印章状态标记</td></tr>
+        <tr><td>弹窗</td><td>撕纸边缘效果</td></tr>
+        <tr><td>输入框</td><td>下划线手绘风格</td></tr>
+        <tr><td>按钮</td><td>不规则椭圆 + 水彩填充</td></tr>
+        <tr><td>空白状态</td><td>手绘插画 + 手写体文案</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.4 动效规范</h3>
+    <table>
+      <thead><tr><th>场景</th><th>动效</th></tr></thead>
+      <tbody>
+        <tr><td>页面切换</td><td>纸张翻页效果</td></tr>
+        <tr><td>任务完成</td><td>铅笔勾画打勾动画</td></tr>
+        <tr><td>热搜提醒</td><td>铃铛摇晃 + 信封拆开</td></tr>
+        <tr><td>下拉刷新</td><td>墨水晕开扩散</td></tr>
+        <tr><td>加载中</td><td>铅笔来回涂鸦</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 六、非功能需求 -->
+    <h2>六、非功能需求</h2>
+
+    <h3>6.1 安全需求</h3>
+    <table>
+      <thead><tr><th style="width:50px">编号</th><th>要求</th></tr></thead>
+      <tbody>
+        <tr><td>S1</td><td>账号密码使用 AES-256 加密后仅存储于小程序本地 Storage</td></tr>
+        <tr><td>S2</td><td>密码不以明文形式在任何网络请求中传输</td></tr>
+        <tr><td>S3</td><td>绑定页及首页显著位置展示风险提示</td></tr>
+        <tr><td>S4</td><td>用户数据仅在本地处理，不上传任何后端服务器</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.2 性能需求</h3>
+    <table>
+      <thead><tr><th>指标</th><th>目标值</th></tr></thead>
+      <tbody>
+        <tr><td>小程序冷启动时间</td><td>&lt; 2 秒</td></tr>
+        <tr><td>页面切换响应</td><td>&lt; 300ms</td></tr>
+        <tr><td>热搜检测频率</td><td>每 5 分钟</td></tr>
+        <tr><td>检测过程影响</td><td>后台静默执行，不影响前台</td></tr>
+      </tbody>
+    </table>
+
+    <h3>6.3 兼容性</h3>
+    <table>
+      <thead><tr><th style="width:100px">项目</th><th>要求</th></tr></thead>
+      <tbody>
+        <tr><td>平台</td><td>微信小程序</td></tr>
+        <tr><td>iOS 版本</td><td>14.0 及以上</td></tr>
+        <tr><td>Android 版本</td><td>8.0 及以上</td></tr>
+        <tr><td>微信基础库</td><td>2.20.0 及以上</td></tr>
+        <tr><td>屏幕适配</td><td>适配 iPhone SE 至 Pro Max 全尺寸</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 七、版本规划 -->
+    <h2>七、版本规划</h2>
+
+    <h3>7.1 V1.0 功能范围（MVP）</h3>
+    <table>
+      <thead><tr><th>优先级</th><th>模块</th><th>功能点</th></tr></thead>
+      <tbody>
+        <tr><td><span style="display:inline-block;padding:2px 10px;background:var(--danger);color:#fff;border-radius:10px;font-size:12px;font-weight:700;">P0 核心</span></td><td>账号管理</td><td>账号绑定、切换、删除</td></tr>
+        <tr><td><span style="display:inline-block;padding:2px 10px;background:var(--danger);color:#fff;border-radius:10px;font-size:12px;font-weight:700;">P0 核心</span></td><td>超话签到</td><td>超话设置、自动签到、签到日志</td></tr>
+        <tr><td><span style="display:inline-block;padding:2px 10px;background:var(--danger);color:#fff;border-radius:10px;font-size:12px;font-weight:700;">P0 核心</span></td><td>超话发帖</td><td>发帖设置、配图管理、自动发帖</td></tr>
+        <tr><td><span style="display:inline-block;padding:2px 10px;background:#E8A040;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">P1 重要</span></td><td>热搜监控</td><td>监控对象设置、热搜检测、命中提醒、图文整理</td></tr>
+        <tr><td><span style="display:inline-block;padding:2px 10px;background:#6B8E6B;color:#fff;border-radius:10px;font-size:12px;font-weight:700;">P2 体验</span></td><td>好友私信</td><td>好友列表、私信设置、发送记录</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7.2 后续版本规划</h3>
+    <table>
+      <thead><tr><th>版本</th><th>计划内容</th></tr></thead>
+      <tbody>
+        <tr><td>V1.1</td><td>签到连续天数徽章、发帖模板市场、更多手绘配图</td></tr>
+        <tr><td>V1.2</td><td>多套皮肤主题、数据周报、自定义互动话术库</td></tr>
+        <tr><td>V1.3</td><td>AI 智能生成每日文案、舆情分析报告</td></tr>
+      </tbody>
+    </table>
+
+    <hr>
+
+    <!-- 八、风险提示 -->
+    <h2>八、风险提示与免责声明</h2>
+
+    <div class="doc-warning">
+      <h3>⚠️ 重要提示</h3>
+      <p>本产品通过模拟用户操作方式实现自动化功能，<b>存在被新浪微博平台判定为异常行为的风险</b>，可能导致：</p>
+      <ul>
+        <li>账号被限制部分功能（如禁言、限制私信）</li>
+        <li>账号被暂时或永久封禁</li>
+      </ul>
+      <p><b>使用建议：</b></p>
+      <ul>
+        <li>请勿用于重要账号或实名认证账号</li>
+        <li>建议使用小号体验</li>
+        <li>如账号出现异常，请立即停止使用本工具</li>
+      </ul>
+    </div>
+
+    <h3>8.2 免责声明</h3>
+    <blockquote><p>开发方不对因使用本工具导致的任何账号问题承担责任。用户使用本产品即视为已阅读并同意承担相关风险。</p></blockquote>
+
+    <hr>
+
+    <!-- 附录 -->
+    <h2>附录</h2>
+
+    <h3>A. 术语表</h3>
+    <table>
+      <thead><tr><th>术语</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>超话</td><td>新浪微博超级话题</td></tr>
+        <tr><td>互关</td><td>相互关注的微博好友</td></tr>
+        <tr><td>本命</td><td>粉丝最喜欢的偶像</td></tr>
+        <tr><td>饭圈</td><td>追星族群体</td></tr>
+        <tr><td>做数据</td><td>通过签到、发帖等行为提升偶像话题热度</td></tr>
+      </tbody>
+    </table>
+
+    <h3>B. 参考资料</h3>
+    <ul>
+      <li>新浪微博开放平台文档</li>
+      <li>微信小程序开发文档</li>
+    </ul>
+
+    <p style="text-align:center;color:#9B8E82;margin-top:40px;font-size:13px;">— 文档结束 —</p>
+
+  </div>
+</div>
+
+<script>
+// ========== View Mode Switching ==========
+function setView(mode) {
+  const container = document.getElementById('mainContainer');
+  container.className = 'main-container view-' + mode;
+
+  document.querySelectorAll('.view-toggle').forEach(btn => btn.classList.remove('active'));
+  const toggles = document.querySelectorAll('.view-toggle');
+  const idx = { split: 0, proto: 1, doc: 2 };
+  toggles[idx[mode]].classList.add('active');
+}
+
+// ========== Prototype Tab Switching ==========
+const pageTitles = { home: '饭圈小帮手', tasks: '任务设置', monitor: '热搜监控', profile: '我的' };
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+  const tabItems = document.querySelectorAll('.tab-item');
+  const tabIndex = { home: 0, tasks: 1, monitor: 2, profile: 3 };
+  tabItems[tabIndex[tab]].classList.add('active');
+
+  document.getElementById('navTitle').textContent = pageTitles[tab];
+  document.getElementById('pageContainer').scrollTop = 0;
+
+  if (tab !== 'home') {
+    document.getElementById('accountDropdown').classList.remove('show');
+    document.getElementById('accountCard').classList.remove('open');
+  }
+}
+
+// ========== Account Dropdown ==========
+function toggleAccountDropdown() {
+  const dropdown = document.getElementById('accountDropdown');
+  const card = document.getElementById('accountCard');
+  dropdown.classList.toggle('show');
+  card.classList.toggle('open');
+}
+
+function switchAccount(index, el) {
+  document.querySelectorAll('.account-mini').forEach(a => a.classList.remove('selected'));
+  el.classList.add('selected');
+  const names = ['小鹿爱一博', '小鱼追战战', '阿琳的追星号'];
+  const ids = ['@xiaolu_yibo', '@xiaoyu_xz', '@alin_star'];
+  const emojis = ['🌸', '🌿', '💫'];
+  document.querySelector('.account-card .name').textContent = names[index];
+  document.querySelector('.account-card .id').textContent = ids[index];
+  document.querySelector('.account-card .avatar').textContent = emojis[index];
+  setTimeout(() => {
+    document.getElementById('accountDropdown').classList.remove('show');
+    document.getElementById('accountCard').classList.remove('open');
+  }, 300);
+  showToast('已切换至 ' + names[index]);
+}
+
+// ========== Tasks Sub-tab ==========
+function switchTaskTab(tab, el) {
+  document.querySelectorAll('.tab-nav-item').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.task-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ========== Letter Reveal ==========
+function openLetter() {
+  document.getElementById('letterReveal').classList.add('show');
+}
+function closeLetter() {
+  document.getElementById('letterReveal').classList.remove('show');
+  showToast('文案已复制到剪贴板');
+}
+
+// ========== Risk Modal ==========
+function openRiskModal() {
+  document.getElementById('riskOverlay').classList.add('show');
+}
+function closeRiskModal(e) {
+  if (e && e.target !== document.getElementById('riskOverlay')) return;
+  document.getElementById('riskOverlay').classList.remove('show');
+}
+
+// ========== Toast ==========
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timeout);
+  toast._timeout = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// ========== Close dropdown on outside click ==========
+document.getElementById('pageContainer').addEventListener('click', function(e) {
+  const dropdown = document.getElementById('accountDropdown');
+  const card = document.getElementById('accountCard');
+  if (!card.contains(e.target) && !dropdown.contains(e.target)) {
+    dropdown.classList.remove('show');
+    card.classList.remove('open');
+  }
+});
+
+// ========== Keyboard shortcut ==========
+document.addEventListener('keydown', function(e) {
+  if (e.key === '1') setView('split');
+  if (e.key === '2') setView('proto');
+  if (e.key === '3') setView('doc');
+});
+
+console.log('🌸 饭圈小帮手 - 产品文档 & 原型 已就绪');
+console.log('   ⌨️ 按 1/2/3 切换视图：双栏 / 原型 / PRD文档');
+console.log('   📱 左侧手机原型可交互');
+console.log('   📄 右侧为完整PRD文档');
+</script>
+
+</body>
+</html>
